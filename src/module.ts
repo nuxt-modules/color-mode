@@ -1,6 +1,6 @@
 import { promises as fsp } from 'node:fs'
 import { resolve } from 'pathe'
-import { addPlugin, addTemplate, defineNuxtModule, addComponent, addImports, addRendererPlugin, createResolver } from '@nuxt/kit'
+import { addPlugin, addTemplate, defineNuxtModule, addComponent, addImports, addRendererPlugin, addVitePlugin, createResolver } from '@nuxt/kit'
 import { readPackageJSON } from 'pkg-types'
 import { resolveModulePath } from 'exsolve'
 import { isGreaterThanOrEqual } from 'verkit'
@@ -102,6 +102,14 @@ export default defineNuxtModule({
       nuxt: rendererPlugin.dst,
       nitro2: rendererPlugin.dst,
       nitro3: rendererPlugin.dst,
+    })
+
+    // HTML entries that raw Vite processes (e.g. Storybook's preview iframe)
+    // are not rendered by Nuxt, so they get the script from this hook. Nuxt's
+    // own client build has no HTML entry, so it is a no-op there.
+    addVitePlugin({
+      name: 'nuxt-color-mode:script',
+      transformIndexHtml: () => [{ tag: 'script', children: options.script, injectTo: 'head' }],
     })
 
     // @ts-expect-error module may not be installed
