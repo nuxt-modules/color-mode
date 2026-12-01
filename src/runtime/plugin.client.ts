@@ -111,7 +111,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (isReady) {
       setPreferenceToStorage(preference)
     }
-    else if (persistOnLoad || changedBeforeReady || preference !== initialPreference) {
+    else if (persistOnLoad || changedBeforeReady || (!colorMode.unknown && preference !== initialPreference)) {
       changedBeforeReady = true
       pendingPreference = preference
     }
