@@ -7,7 +7,7 @@
     "@nuxt/icon": "^2.6.3",
     "@nuxtjs/color-mode": "latest",
     "@tailwindcss/vite": "^4.3.5",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5"
   },
   "scripts": {
