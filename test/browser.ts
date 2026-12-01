@@ -181,6 +181,36 @@ export function defineBrowserTests() {
     await page.close()
   })
 
+  it('keeps a color mode forced by a guard when a navigation fails', async () => {
+    const page = await createPage('/', { colorScheme: 'light' })
+    const forced = { value: 'dark', forced: true }
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp!().$router
+      router.beforeEach((to) => {
+        if (to.query.force) {
+          to.meta.colorMode = 'dark'
+        }
+      })
+      await router.push('/?force=1')
+    })
+    await expect.poll(() => getColorMode(page)).toMatchObject({ ...forced, className: 'dark-mode' })
+
+    // Pushing the current route fails as duplicated and skips guards, so its meta has no colorMode
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp!().$router
+      await router.push(router.currentRoute.value.fullPath)
+    })
+    expect(await getColorMode(page)).toMatchObject(forced)
+
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp!().$router
+      router.beforeEach(() => false)
+      await router.push('/')
+    })
+    expect(await getColorMode(page)).toMatchObject(forced)
+    await page.close()
+  })
+
   it('resolves the system color scheme when leaving a forced page during hydration', async () => {
     const page = await createPage(undefined, { colorScheme: 'dark' })
     await gotoWithHeldHydration(page, '/light')
