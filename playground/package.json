@@ -4,10 +4,10 @@
   "dependencies": {
     "@iconify-json/ph": "^1.2.2",
     "@iconify/utils": "^3.1.7",
-    "@nuxt/icon": "^2.6.2",
+    "@nuxt/icon": "^2.6.3",
     "@nuxtjs/color-mode": "latest",
     "@tailwindcss/vite": "^4.3.5",
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.0",
     "tailwindcss": "^4.3.5"
   },
   "scripts": {

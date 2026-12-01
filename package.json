@@ -13,12 +13,12 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^26.13.0",
+      "version": "^26.13.1",
       "onFail": "download"
     },
     "packageManager": {
       "name": "pnpm",
-      "version": "12.18.0",
+      "version": "12.23.0",
       "onFail": "download"
     }
   },
@@ -58,7 +58,7 @@
     "test": "vitest run --coverage && vue-tsc --noEmit"
   },
   "dependencies": {
-    "@nuxt/kit": "^4.6.4",
+    "@nuxt/kit": "^4.7.0",
     "defu": "^6.1.7",
     "exsolve": "^1.2.0",
     "pathe": "^2.0.3",
@@ -66,24 +66,24 @@
     "verkit": "^0.5.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@nuxt/eslint-config": "^1.17.0",
-    "@nuxt/module-builder": "^1.0.3",
-    "@nuxt/schema": "^4.6.4",
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.0",
     "@nuxt/test-utils": "^4.4.0",
     "@types/lodash.template": "^4.5.3",
-    "@typescript-eslint/parser": "^8.72.1",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "husky": "9.1.7",
-    "nuxt": "^4.6.4",
-    "pkg-pr-new": "^0.0.93",
-    "playwright-core": "^1.65.0",
+    "nuxt": "^4.7.0",
+    "pkg-pr-new": "^0.0.95",
+    "playwright-core": "^1.65.1",
     "typescript": "^6.0.3",
     "unbuild": "^3.6.1",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   },
   "resolutions": {
