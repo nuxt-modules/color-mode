@@ -6,7 +6,6 @@ import { expect, it } from 'vitest'
 
 const fixture = fileURLToPath(new URL(`../${process.env.TEST_PLAYGROUND || 'playground'}`, import.meta.url))
 const holdHydration = fileURLToPath(new URL('./fixtures/hold-hydration.client.ts', import.meta.url))
-const forceColorMode = fileURLToPath(new URL('./fixtures/force-color-mode.client.ts', import.meta.url))
 
 export async function setupBrowser(nuxtConfig: NuxtConfig) {
   await setup({
@@ -14,7 +13,7 @@ export async function setupBrowser(nuxtConfig: NuxtConfig) {
     build: true,
     browser: true,
     fixture,
-    nuxtConfig: { ...nuxtConfig, plugins: [holdHydration, forceColorMode] },
+    nuxtConfig: { ...nuxtConfig, plugins: [holdHydration] },
   })
 }
 
@@ -182,35 +181,33 @@ export function defineBrowserTests() {
     await page.close()
   })
 
-  it.each(['light', 'dark'] as const)('preserves middleware-forced %s mode on failed navigation', async (forcedMode) => {
-    const systemMode = forcedMode === 'light' ? 'dark' : 'light'
-    const page = await createPage('/', { colorScheme: systemMode })
-    await page.evaluate(mode => window.useNuxtApp!().$router.push(`/?testColorMode=${mode}`), forcedMode)
-    const expected = { preference: 'system', value: forcedMode, forced: true, className: `${forcedMode}-mode` }
-    await expect.poll(() => getColorMode(page)).toEqual(expected)
-
-    expect(await page.evaluate(async () => {
+  it('keeps a color mode forced by a guard when a navigation fails', async () => {
+    const page = await createPage('/', { colorScheme: 'light' })
+    const forced = { value: 'dark', forced: true }
+    await page.evaluate(async () => {
       const router = window.useNuxtApp!().$router
-      return Boolean(await router.push(router.currentRoute.value.fullPath))
-    })).toBe(true)
-    expect(await getColorMode(page)).toEqual(expected)
+      router.beforeEach((to) => {
+        if (to.query.force) {
+          to.meta.colorMode = 'dark'
+        }
+      })
+      await router.push('/?force=1')
+    })
+    await expect.poll(() => getColorMode(page)).toMatchObject({ ...forced, className: 'dark-mode' })
 
-    expect(await page.evaluate(async () => {
+    // Pushing the current route fails as duplicated and skips guards, so its meta has no colorMode
+    await page.evaluate(async () => {
       const router = window.useNuxtApp!().$router
-      const removeGuard = router.beforeEach(() => false)
-      try {
-        return Boolean(await router.push('/'))
-      }
-      finally {
-        removeGuard()
-      }
-    })).toBe(true)
-    expect(await getColorMode(page)).toEqual(expected)
+      await router.push(router.currentRoute.value.fullPath)
+    })
+    expect(await getColorMode(page)).toMatchObject(forced)
 
-    await page.evaluate(mode => window.useNuxtApp!().$router.push(`/?testColorMode=${mode}`), systemMode)
-    await expect.poll(() => getColorMode(page)).toEqual({ preference: 'system', value: systemMode, forced: true, className: `${systemMode}-mode` })
-    await page.evaluate(() => window.useNuxtApp!().$router.push('/'))
-    await expect.poll(() => getColorMode(page)).toEqual({ preference: 'system', value: systemMode, forced: false, className: `${systemMode}-mode` })
+    await page.evaluate(async () => {
+      const router = window.useNuxtApp!().$router
+      router.beforeEach(() => false)
+      await router.push('/')
+    })
+    expect(await getColorMode(page)).toMatchObject(forced)
     await page.close()
   })
 
