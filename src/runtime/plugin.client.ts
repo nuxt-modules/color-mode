@@ -88,10 +88,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   let isReady = false
   let pendingPreference: string | undefined
-  // The preference the page loaded with (stored, or the configured default).
-  // With `persistOnLoad: false` it is only written once it has changed.
-  const initialPreference = helper.preference
-  let changedBeforeReady = false
 
   watch(() => colorMode.preference, (preference) => {
     if (colorMode.forced) {
@@ -108,11 +104,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       setColorModeValue(colorMode, preference)
     }
 
+    // With `persistOnLoad: false`, wait for the preference to differ from the one the page loaded with
     if (isReady) {
       setPreferenceToStorage(preference)
     }
-    else if (persistOnLoad || changedBeforeReady || (!colorMode.unknown && preference !== initialPreference)) {
-      changedBeforeReady = true
+    else if (persistOnLoad || pendingPreference || (!colorMode.unknown && preference !== helper.preference)) {
       pendingPreference = preference
     }
     // Local storage to sync with other tabs

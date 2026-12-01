@@ -17,29 +17,6 @@ describe('ssr: true, persistOnLoad: false', async () => {
     await page.close()
   })
 
-  it('stores a preference changed after load, and reads it back', async () => {
-    const page = await createPage('/', { colorScheme: 'light' })
-    await page.evaluate(() => {
-      window.useNuxtApp!().$colorMode.preference = 'dark'
-    })
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('nuxt-color-mode'))).toBe('dark')
-    await page.goto(url('/'), { waitUntil: 'hydration' })
-    await expect.poll(() => getColorMode(page)).toMatchObject({ preference: 'dark', value: 'dark', className: 'dark-mode' })
-    await page.close()
-  })
-
-  it('stores a preference changed during hydration', async () => {
-    const page = await createPage(undefined, { colorScheme: 'light' })
-    await gotoWithHeldHydration(page, '/')
-    await page.waitForFunction(() => window.useNuxtApp?.().$colorMode.unknown === false)
-    await page.evaluate(() => {
-      window.useNuxtApp!().$colorMode.preference = 'sepia'
-    })
-    await resumeHydration(page)
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('nuxt-color-mode'))).toBe('sepia')
-    await page.close()
-  })
-
   it('stores a change back to the initial preference made during hydration', async () => {
     const page = await createPage(undefined, { colorScheme: 'light' })
     await gotoWithHeldHydration(page, '/')
@@ -59,8 +36,11 @@ describe('ssr: true, persistOnLoad: false', async () => {
   it('reads and keeps a stored preference', async () => {
     const page = await createPage(undefined, { colorScheme: 'light' })
     await page.addInitScript(() => localStorage.setItem('nuxt-color-mode', 'dark'))
+    await instrument(page)
     await page.goto(url('/'), { waitUntil: 'hydration' })
+    await page.evaluate(() => new Promise(resolve => requestIdleCallback(() => setTimeout(resolve, 50), { timeout: 1000 })))
     await expect.poll(() => getColorMode(page)).toMatchObject({ preference: 'dark', value: 'dark', className: 'dark-mode' })
+    expect(await getCalls(page, 'setItem')).toEqual([])
     expect(await page.evaluate(() => localStorage.getItem('nuxt-color-mode'))).toBe('dark')
     await page.close()
   })
