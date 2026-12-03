@@ -3,7 +3,7 @@ import { computed, reactive, watch } from 'vue'
 import type { ColorModeInstance } from './types'
 import type { NuxtApp } from '#app'
 import { defineNuxtPlugin, useRouter, useHead, useState, useCookie, useRuntimeConfig } from '#imports'
-import { globalName, storageKey, dataValue, disableTransition, storage } from '#build/color-mode-options.mjs'
+import { globalName, storageKey, dataValue, disableTransition, storage, persistOnLoad } from '#build/color-mode-options.mjs'
 
 type Helper = {
   preference: string
@@ -108,10 +108,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       setColorModeValue(colorMode, preference)
     }
 
+    // With `persistOnLoad: false`, wait for the preference to differ from the one the page loaded with
     if (isReady) {
       setPreferenceToStorage(preference)
     }
-    else {
+    else if (persistOnLoad || pendingPreference || (!colorMode.unknown && preference !== helper.preference)) {
       pendingPreference = preference
     }
     // Local storage to sync with other tabs
