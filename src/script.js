@@ -40,6 +40,7 @@
     if (dataValue) {
       de.setAttribute('data-' + dataValue, value)
     }
+    de.style.colorScheme = value === 'dark' ? 'dark' : 'light'
   }
 
   /** @param {string} value */
