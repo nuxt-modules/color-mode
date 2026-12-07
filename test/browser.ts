@@ -27,6 +27,7 @@ export function getColorMode(page: Page) {
       value: $colorMode.value,
       forced: $colorMode.forced,
       className: document.documentElement.className,
+      colorScheme: document.documentElement.style.colorScheme,
     }
   })
 }
@@ -88,6 +89,17 @@ export function defineBrowserTests() {
   it('resolves the system color scheme', async () => {
     const page = await createPage('/', { colorScheme: 'dark' })
     expect(await getColorMode(page)).toMatchObject({ preference: 'system', value: 'dark', className: 'dark-mode' })
+    await page.close()
+  })
+
+  it('sets the color-scheme property from the resolved color mode', async () => {
+    const page = await createPage(undefined, { colorScheme: 'dark' })
+    await gotoWithHeldHydration(page, '/')
+    expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe('dark')
+    await resumeHydration(page)
+    await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
+    await page.evaluate(() => window.useNuxtApp!().$colorMode.preference = 'sepia')
+    await expect.poll(() => getColorMode(page)).toMatchObject({ value: 'sepia', colorScheme: 'light' })
     await page.close()
   })
 
