@@ -133,6 +133,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
     helper.removeColorScheme(oldValue)
     helper.addColorScheme(newValue)
+    document.documentElement.style.colorScheme = newValue === 'dark' ? 'dark' : 'light'
     if (disableTransition) {
       // Calling getComputedStyle forces the browser to redraw
 
