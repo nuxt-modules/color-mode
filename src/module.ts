@@ -1,4 +1,4 @@
-import { promises as fsp } from 'node:fs'
+import { existsSync, promises as fsp } from 'node:fs'
 import { resolve } from 'pathe'
 import { addPlugin, addTemplate, defineNuxtModule, addComponent, addImports, addRendererPlugin, addVitePlugin, createResolver } from '@nuxt/kit'
 import { readPackageJSON } from 'pkg-types'
@@ -35,7 +35,9 @@ export default defineNuxtModule({
     const resolver = createResolver(import.meta.url)
 
     // Read script from disk and add to options
-    const scriptPath = resolver.resolve('./script.min.js')
+    // `script.min.js` is only generated for the published package, use the source in development
+    const minifiedScriptPath = resolver.resolve('./script.min.js')
+    const scriptPath = existsSync(minifiedScriptPath) ? minifiedScriptPath : resolver.resolve('./script.js')
     const scriptT = await fsp.readFile(scriptPath, 'utf-8')
     type ScriptOption = 'storageKey' | 'preference' | 'globalName' | 'classPrefix' | 'classSuffix' | 'dataValue' | 'fallback'
     options.script = scriptT.replace(/<%= options\.([^ ]+) %>/g, (_, option: ScriptOption) => options[option]).trim()
