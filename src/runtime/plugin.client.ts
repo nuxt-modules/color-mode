@@ -125,19 +125,19 @@ export default defineNuxtPlugin((nuxtApp) => {
   }, { immediate: true })
 
   watch(() => colorMode.value, (newValue, oldValue) => {
-    let style: HTMLStyleElement | undefined
-    if (disableTransition) {
-      style = window!.document.createElement('style')
-      style.appendChild(document.createTextNode('*{-webkit-transition:none!important;-moz-transition:none!important;-o-transition:none!important;-ms-transition:none!important;transition:none!important}'))
-      window!.document.head.appendChild(style)
+    // A CSP can block `<style>` elements, but not constructed stylesheets
+    const sheet = disableTransition && 'adoptedStyleSheets' in document ? new CSSStyleSheet() : undefined
+    if (sheet) {
+      sheet.replaceSync('*{-webkit-transition:none!important;-moz-transition:none!important;-o-transition:none!important;-ms-transition:none!important;transition:none!important}')
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
     }
     helper.removeColorScheme(oldValue)
     helper.addColorScheme(newValue)
-    if (disableTransition) {
+    if (sheet) {
       // Calling getComputedStyle forces the browser to redraw
 
-      const _ = window!.getComputedStyle(style!).opacity
-      document.head.removeChild(style!)
+      const _ = window!.getComputedStyle(document.documentElement).opacity
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet)
     }
   })
 

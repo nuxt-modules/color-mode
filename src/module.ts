@@ -81,35 +81,48 @@ export default defineNuxtModule({
     addComponent({ name: options.componentName, filePath: resolve(runtimeDir, 'component.vue') })
     addImports({ name: 'useColorMode', as: 'useColorMode', from: resolve(runtimeDir, 'composables') })
 
-    // inject script
-    // TODO: register the script with `addServerTemplate` and have the renderer plugin
-    // import it, instead of writing the plugin to the buildDir, once server templates
-    // resolve with any server builder (https://github.com/nuxt/nuxt/pull/37264).
-    const rendererPlugin = addTemplate({
-      filename: 'color-mode-renderer.mjs',
-      write: true,
-      getContents: () => {
-        const script = JSON.stringify(`<script>${options.script}</script>`)
-        return `export default ({ hooks }) => {
+    // inject script, once every module has had the chance to enable `csp`
+    nuxt.hook('modules:done', () => {
+      // Nuxt's CSP blocks inline scripts added in `render:html`. It allows those in
+      // `app.head`, which is also part of the client bundle.
+      if ((nuxt.options as { csp?: unknown }).csp) {
+        nuxt.options.app.head.script ||= []
+        nuxt.options.app.head.script.push({ innerHTML: options.script, tagPriority: 'critical' })
+        return
+      }
+
+      // TODO: register the script with `addServerTemplate` and have the renderer plugin
+      // import it, instead of writing the plugin to the buildDir, once server templates
+      // resolve with any server builder (https://github.com/nuxt/nuxt/pull/37264).
+      const rendererPlugin = addTemplate({
+        filename: 'color-mode-renderer.mjs',
+        write: true,
+        getContents: () => {
+          const script = JSON.stringify(options.script)
+          return `const script = ${script}
+export default ({ hooks }) => {
   hooks.hook('render:html', (html) => {
-    html.head.push(${script})
+    if (!html.head.some(chunk => chunk.includes(script))) {
+      html.head.push('<script>' + script + '</script>')
+    }
   })
 }
 `
-      },
-    })
-    addRendererPlugin({
-      nuxt: rendererPlugin.dst,
-      nitro2: rendererPlugin.dst,
-      nitro3: rendererPlugin.dst,
+        },
+      })
+      addRendererPlugin({
+        nuxt: rendererPlugin.dst,
+        nitro2: rendererPlugin.dst,
+        nitro3: rendererPlugin.dst,
+      })
     })
 
     // HTML entries that raw Vite processes (e.g. Storybook's preview iframe)
-    // are not rendered by Nuxt, so they get the script from this hook. Nuxt's
-    // own client build has no HTML entry, so it is a no-op there.
+    // are not rendered by Nuxt, so they get the script from this hook. With `csp`,
+    // the HTML of a static SPA built with `@nuxt/vite-server` already has it.
     addVitePlugin({
       name: 'nuxt-color-mode:script',
-      transformIndexHtml: () => [{ tag: 'script', children: options.script, injectTo: 'head' }],
+      transformIndexHtml: html => html.includes(options.script!) ? [] : [{ tag: 'script', children: options.script, injectTo: 'head' }],
     })
 
     // @ts-expect-error module may not be installed

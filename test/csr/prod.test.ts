@@ -32,8 +32,9 @@ describe('ssr: false, target: server, prod mode', async () => {
     // e.g. the Storybook preview iframe built by @storybook-vue/nuxt
     const plugin = clientVitePlugins.find(plugin => plugin.name === 'nuxt-color-mode:script')
     expect(plugin).toBeDefined()
-    const transform = plugin!.transformIndexHtml as (() => unknown) | { handler: () => unknown }
-    const tags = typeof transform === 'function' ? transform() : transform.handler()
+    const transform = plugin!.transformIndexHtml as ((html: string) => unknown) | { handler: (html: string) => unknown }
+    const html = '<html><head></head><body></body></html>'
+    const tags = typeof transform === 'function' ? transform(html) : transform.handler(html)
     expect(tags).toEqual([{
       tag: 'script',
       children: expect.stringContaining('getStorageValue(\'localStorage\', \'nuxt-color-mode\')'),

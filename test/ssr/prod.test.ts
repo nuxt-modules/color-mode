@@ -17,20 +17,3 @@ describe('ssr: true, target: server, prod mode', async () => {
     expect(html).toContain('getStorageValue(\'localStorage\', \'nuxt-color-mode\')')
   })
 })
-
-// describe.skip('ssr: true, csp hash on script', async () => {
-//   await setup({
-//     server: true,
-//     fixture,
-//     nuxtConfig: {
-//       // render: {
-//       //   csp: true
-//       // }
-//     }
-//   })
-
-//   it('csp hash on script', async () => {
-//     const { headers } = await fetch('/')
-//     expect(headers.get('content-security-policy')).toContain('sha256-')
-//   })
-// })
