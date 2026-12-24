@@ -98,10 +98,13 @@ export default defineNuxtModule({
         filename: 'color-mode-renderer.mjs',
         write: true,
         getContents: () => {
-          const script = JSON.stringify(`<script>${options.script}</script>`)
-          return `export default ({ hooks }) => {
+          const script = JSON.stringify(options.script)
+          return `const script = ${script}
+export default ({ hooks }) => {
   hooks.hook('render:html', (html) => {
-    html.head.push(${script})
+    if (!html.head.some(chunk => chunk.includes(script))) {
+      html.head.push('<script>' + script + '</script>')
+    }
   })
 }
 `
